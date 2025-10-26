@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cursor Bot - LangGraph Chat</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&family=Courier+Prime&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Scanlines effect -->
+    <div class="scanlines"></div>
+    
+    <!-- Main container -->
+    <div class="terminal-container">
+        <!-- Header -->
+        <header class="terminal-header">
+            <div class="terminal-title">
+                <span class="glow">CURSOR_BOT.EXE</span>
+                <span class="version">v1.0.0</span>
+            </div>
+            <div class="terminal-info">
+                <span class="status-dot"></span>
+                <span>ONLINE</span>
+            </div>
+        </header>
+
+        <!-- Chat area -->
+        <div class="terminal-body" id="chatArea">
+            <!-- Welcome message -->
+            <div class="message bot-message">
+                <span class="timestamp">[00:00:00]</span>
+                <span class="bot-label">BOT</span>:
+                <div class="message-content">
+                    <pre>┌─────────────────────────────────────────────────────────┐
+│  Bem-vindo ao Cursor Bot!                                │
+│  Sistema de IA alimentado por LangGraph + Groq          │
+│                                                          │
+│  Comandos disponíveis:                                   │
+│  - Digite sua pergunta e pressione ENTER                 │
+│  - O bot usa RAG e ferramentas inteligentes              │
+└─────────────────────────────────────────────────────────┘</pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input area -->
+        <div class="terminal-input-area">
+            <span class="prompt">cursor@lang-graph:~$</span>
+            <input 
+                type="text" 
+                id="userInput" 
+                class="terminal-input" 
+                placeholder="Digite sua mensagem..."
+                autocomplete="off"
+            >
+            <button id="sendButton" class="send-button">SEND</button>
+        </div>
+
+        <!-- Status bar -->
+        <div class="terminal-footer">
+            <span class="status-item">
+                <span class="status-icon">●</span>
+                <span id="connectionStatus">CONNECTED</span>
+            </span>
+            <span class="status-item">
+                <span class="status-icon">⚙</span>
+                <span id="toolsUsed">Tools: 0</span>
+            </span>
+            <span class="status-item">
+                <span class="status-icon">📚</span>
+                <span id="ragDocs">RAG Docs: 0</span>
+            </span>
+        </div>
+
+        <!-- Loading indicator (hidden by default) -->
+        <div id="loadingIndicator" class="loading-indicator" style="display: none;">
+            <span class="loading-text">Processing</span>
+            <span class="loading-dots">
+                <span>.</span><span>.</span><span>.</span>
+            </span>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

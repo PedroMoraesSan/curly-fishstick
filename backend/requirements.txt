@@ -24,6 +24,3 @@ pypdf==4.0.1
 # Validação e modelos
 pydantic>=2.7.4,<3.0.0
 pydantic-settings>=2.1.0
-
-# Scalar UI
-scalar-fastapi==1.0.3

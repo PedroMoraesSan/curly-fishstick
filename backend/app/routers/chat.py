@@ -12,6 +12,8 @@ from app.models.schemas import (
 from app.agents.graph import create_agent_graph
 from app.agents.state import AgentState
 from app.tools import get_tools_info
+from app.rag.embeddings import EmbeddingModel
+from app.rag.vectorstore import VectorStore
 from app.config import settings
 
 logger = logging.getLogger(__name__)
@@ -20,6 +22,8 @@ router = APIRouter(prefix="/api", tags=["chat"])
 
 # Grafo do agente (singleton)
 agent_graph = None
+vectorstore = None
+embedding_model = None
 
 def get_graph():
     """Obtém ou cria o grafo do agente."""
@@ -31,13 +35,17 @@ def get_graph():
 
 def get_vectorstore():
     """Obtém ou cria o vectorstore."""
-    from app.rag.vectorstore import VectorStore
-    return VectorStore(persist_directory=settings.vectorstore_path)
+    global vectorstore
+    if vectorstore is None:
+        vectorstore = VectorStore(persist_directory=settings.vectorstore_path)
+    return vectorstore
 
 def get_embedding_model():
     """Obtém ou cria o modelo de embeddings."""
-    from app.rag.embeddings import EmbeddingModel
-    return EmbeddingModel()
+    global embedding_model
+    if embedding_model is None:
+        embedding_model = EmbeddingModel()
+    return embedding_model
 
 
 @router.post("/chat", response_model=ChatResponse)

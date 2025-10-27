@@ -1,7 +1,7 @@
 """Aplicação FastAPI principal."""
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from scalar_fastapi import get_scalar_api_reference
+from fastapi.responses import HTMLResponse
 from contextlib import asynccontextmanager
 import logging
 
@@ -37,9 +37,7 @@ app = FastAPI(
     title="LangGraph Chatbot API",
     description="API para chatbot inteligente usando LangGraph, Groq e RAG",
     version="1.0.0",
-    lifespan=lifespan,
-    docs_url=None,
-    redoc_url=None
+    lifespan=lifespan
 )
 
 # Configura CORS
@@ -55,46 +53,44 @@ app.add_middleware(
 app.include_router(chat.router)
 
 
-# Configura Scalar UI para documentação
-@app.get("/docs", include_in_schema=False)
-async def scalar_html():
+# Configura Scalar UI para documentação via CDN
+@app.get("/docs", include_in_schema=False, response_class=HTMLResponse)
+async def scalar_html(request: Request):
     """Retorna a documentação Scalar."""
-    return get_scalar_api_reference(
-        openapi_url="/openapi.json",
-        title="LangGraph Chatbot API - Documentação",
-        scalar_theme="""
-/* Custom Purple Theme for LangGraph Chatbot */
-.light-mode {
-  --scalar-color-1: #2a2f45;
-  --scalar-color-2: #757575;
-  --scalar-color-3: #8e8e8e;
-  --scalar-color-accent: #8b5cf6;
-
-  --scalar-background-1: #fff;
-  --scalar-background-2: #fcfcfc;
-  --scalar-background-3: #f8f8f8;
-  --scalar-background-accent: #f5f3ff;
-
-  --scalar-border-color: rgba(0, 0, 0, 0.1);
-}
-
-.dark-mode {
-  --scalar-color-1: rgba(255, 255, 255, 0.9);
-  --scalar-color-2: rgba(255, 255, 255, 0.62);
-  --scalar-color-3: rgba(255, 255, 255, 0.44);
-  --scalar-color-accent: #a78bfa;
-
-  --scalar-background-1: #1f2129;
-  --scalar-background-2: #282a35;
-  --scalar-background-3: #30323d;
-  --scalar-background-accent: #3b3054;
-
-  --scalar-border-color: rgba(255, 255, 255, 0.1);
-}
-        """,
-        dark_mode=True,
-        hide_models=False
-    )
+    openapi_url = str(request.base_url).rstrip("/")
+    
+    html_content = f"""
+<!DOCTYPE html>
+<html>
+<head>
+    <title>LangGraph Chatbot API - Documentação</title>
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/scalar-api-reference@latest/dist/scalar.css">
+    <script src="https://cdn.jsdelivr.net/npm/scalar-api-reference@latest/dist/scalar.js"></script>
+    <style>
+        body {{
+            margin: 0;
+            padding: 0;
+        }}
+    </style>
+</head>
+<body>
+    <scalar-api-reference
+        config={{
+            spec: {{
+                url: '{openapi_url}/openapi.json'
+            }},
+            theme: 'purple',
+            hideModels: false,
+            defaultHttpClient: {{
+                targetKey: 'javascript',
+                clientKey: 'fetch'
+            }}
+        }}
+    ></scalar-api-reference>
+</body>
+</html>
+"""
+    return HTMLResponse(content=html_content)
 
 
 @app.get("/")

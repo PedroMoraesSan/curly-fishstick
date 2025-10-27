@@ -1,16 +1,19 @@
 """Nós do workflow LangGraph."""
-from typing import Dict, Any, Optional
+from typing import Dict, Any
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
 from langchain_groq import ChatGroq
 from app.config import settings
 from app.agents.state import AgentState
 from app.tools import get_tool, get_all_tools
+from app.rag.embeddings import EmbeddingModel
+from app.rag.vectorstore import VectorStore
+from app.rag.retriever import DocumentRetriever
 import logging
 import json
 
 logger = logging.getLogger(__name__)
 
-# Inicializa LLM globalmente
+# Inicializa componentes globais
 llm = ChatGroq(
     groq_api_key=settings.groq_api_key,
     model_name=settings.model_name,
@@ -18,28 +21,9 @@ llm = ChatGroq(
     max_tokens=settings.max_tokens
 )
 
-# Componentes RAG serão inicializados sob demanda (lazy loading)
-_embedding_model = None
-_vectorstore = None
-_retriever = None
-
-
-def get_retriever():
-    """Obtém ou cria o retriever (lazy loading)."""
-    global _embedding_model, _vectorstore, _retriever
-    
-    if _retriever is None:
-        logger.info("Inicializando componentes RAG...")
-        from app.rag.embeddings import EmbeddingModel
-        from app.rag.vectorstore import VectorStore
-        from app.rag.retriever import DocumentRetriever
-        
-        _embedding_model = EmbeddingModel()
-        _vectorstore = VectorStore(persist_directory=settings.vectorstore_path)
-        _retriever = DocumentRetriever(_embedding_model, _vectorstore)
-        logger.info("Componentes RAG inicializados")
-    
-    return _retriever
+embedding_model = EmbeddingModel()
+vectorstore = VectorStore(persist_directory=settings.vectorstore_path)
+retriever = DocumentRetriever(embedding_model, vectorstore)
 
 
 def agent_node(state: AgentState) -> AgentState:
@@ -129,7 +113,6 @@ def rag_node(state: AgentState) -> AgentState:
         last_message = state["messages"][-1]
         
         # Busca documentos relevantes
-        retriever = get_retriever()
         docs = retriever.retrieve(last_message.content, top_k=3)
         
         # Atualiza estado
